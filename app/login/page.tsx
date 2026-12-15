@@ -66,6 +66,30 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin])
 
+  // Let a physical keyboard drive the PIN pad too: digits, Backspace, Escape (clear), Enter (submit).
+  useEffect(() => {
+    if (tab !== 'pin') return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (busy) return
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault()
+        pressDigit(e.key)
+      } else if (e.key === 'Backspace') {
+        e.preventDefault()
+        backspace()
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        clearPin()
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        submitPin(pin)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, busy, pin])
+
   const submitEmail = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
