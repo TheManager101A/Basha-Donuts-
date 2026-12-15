@@ -99,7 +99,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <button
-          onClick={() => signOut().then(() => router.replace('/login'))}
+          onClick={() => {
+            // Use a full page navigation (not client-side router) on sign-out: this guarantees every
+            // in-memory React state (including a typed PIN) is wiped, not just the stored session.
+            signOut().then(() => {
+              window.location.href = '/login'
+            })
+          }}
           className="flex items-center gap-2.5 h-11 px-3.5 rounded-xl text-[15px] font-medium text-left"
           style={{ color: '#D9CFC8', background: 'transparent', border: 0, cursor: 'pointer' }}
         >

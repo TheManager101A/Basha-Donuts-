@@ -32,6 +32,33 @@ export default function LoginPage() {
     }
   }, [loading, whoami, router])
 
+  // Defense in depth: whenever this screen is shown with nobody signed in (fresh visit, or
+  // landing back here after a sign-out), make sure no previously typed PIN/credentials linger.
+  useEffect(() => {
+    if (!loading && !whoami) {
+      setPin('')
+      setEmail('')
+      setPassword('')
+      setError(null)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, whoami])
+
+  // Also clear the instant the tab/window regains visibility or focus, in case the device was left
+  // on this screen unattended with a previous attempt still showing.
+  useEffect(() => {
+    const clearSensitive = () => {
+      setPin('')
+      setPassword('')
+    }
+    document.addEventListener('visibilitychange', clearSensitive)
+    window.addEventListener('pageshow', clearSensitive)
+    return () => {
+      document.removeEventListener('visibilitychange', clearSensitive)
+      window.removeEventListener('pageshow', clearSensitive)
+    }
+  }, [])
+
   const pressDigit = (d: string) => {
     if (busy) return
     setError(null)
