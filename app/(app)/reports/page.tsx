@@ -1,9 +1,12 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import RequirePermission from '@/components/RequirePermission'
 import { useAuth } from '@/lib/auth'
 import { useLang } from '@/lib/i18n'
 import { api, formatShekel } from '@/lib/api'
+import { ReportPrintSheet } from '@/components/ReportPrintSheet'
+import { exportElementToPdf } from '@/lib/pdfExport'
 
 type Group = 'day' | 'product' | 'flavor' | 'employee' | 'payment'
 type Row = { key: string; label_en: string; label_ar: string; qty: number | null; orders: number; revenue: number | null }
@@ -53,6 +56,14 @@ function ReportsContent() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
+  const [branchName, setBranchName] = useState('Basha Donuts')
+  const printRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!db) return
+    api(db).branch().then((b) => setBranchName(b.name)).catch(() => {})
+  }, [db])
 
   useEffect(() => {
     if (!db) return
@@ -109,6 +120,19 @@ function ReportsContent() {
       setError(e.message ?? String(e))
     } finally {
       setExporting(false)
+    }
+  }
+
+  const downloadPdf = async () => {
+    if (!printRef.current) return
+    setExportingPdf(true)
+    setError(null)
+    try {
+      await exportElementToPdf(printRef.current, `basha-${tab}-${from}-${to}.pdf`)
+    } catch (e: any) {
+      setError(e.message ?? String(e))
+    } finally {
+      setExportingPdf(false)
     }
   }
 
@@ -182,7 +206,7 @@ function ReportsContent() {
               <button className="basha-btn-secondary" disabled={exporting} onClick={() => download('csv')}>{t('rep_export_csv')}</button>
             </>
           )}
-          <button className="basha-btn-primary" onClick={() => window.print()}>{t('rep_download_pdf')}</button>
+          <button className="basha-btn-primary" disabled={exportingPdf || loading} onClick={downloadPdf}>{t('rep_download_pdf')}</button>
         </div>
       </div>
 
@@ -503,6 +527,33 @@ function ReportsContent() {
             </table>
           </div>
         </section>
+      )}
+
+      {typeof document !== 'undefined' && createPortal(
+        <div style={{ position: 'fixed', top: 0, left: -99999, zIndex: -1 }} aria-hidden="true">
+          <div ref={printRef}>
+            <ReportPrintSheet
+              tab={tab}
+              lang={lang}
+              t={t}
+              branchName={branchName}
+              from={from}
+              to={to}
+              rangeLabel={rangeLabel(range)}
+              group={group}
+              dayRows={dayRows}
+              cashierRows={cashierRows}
+              rows={rows}
+              profit={profit}
+              paymentRows={paymentRows}
+              stockByCategory={stockByCategory}
+              seeCosts={seeCosts}
+              production={tab === 'production' ? productionAgg : undefined}
+              balances={balances}
+            />
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   )

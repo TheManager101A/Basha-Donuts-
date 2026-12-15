@@ -35,6 +35,7 @@ function SettingsContent() {
     Promise.all([api(db).branch(), api(db).appSettings(), api(db).roles(), api(db).profiles(), api(db).auditLog(100)])
       .then(([b, s, r, p, a]) => {
         setBranch(b)
+        setSavedBranch(b)
         setSettings(s)
         setSaved(s)
         setRoles(r)
@@ -54,21 +55,28 @@ function SettingsContent() {
   const managerRole = roles.find((r) => r.key === 'manager')
   const cashierRole = roles.find((r) => r.key === 'cashier')
 
+  const [savedBranch, setSavedBranch] = useState<Branch | null>(null)
+
   const dirty = useMemo(() => {
     if (!settings || !saved) return false
     const keys: (keyof AppSettings)[] = ['allow_negative_stock', 'show_vat', 'vat_rate_pct', 'default_language', 'receipt_footer']
     const settingsChanged = keys.some((k) => settings[k] !== saved[k])
     const limitsChanged = Object.keys(limits).some((k) => limits[k] !== savedLimits[k])
-    return settingsChanged || limitsChanged
-  }, [settings, saved, limits, savedLimits])
+    const branchChanged = !!branch && !!savedBranch && (branch.name !== savedBranch.name || branch.address !== savedBranch.address || branch.phone !== savedBranch.phone)
+    return settingsChanged || limitsChanged || branchChanged
+  }, [settings, saved, limits, savedLimits, branch, savedBranch])
 
   const save = async () => {
-    if (!db || !settings) return
+    if (!db || !settings || !branch) return
     const vat = Number(settings.vat_rate_pct)
     const limM = managerRole ? Number(limits.manager) : 0
     const limC = cashierRole ? Number(limits.cashier) : 0
     if (!(vat >= 0 && vat <= 100) || (managerRole && !(limM >= 0 && limM <= 100)) || (cashierRole && !(limC >= 0 && limC <= 100))) {
       setError(t('emp_limits_bad'))
+      return
+    }
+    if (!branch.name.trim()) {
+      setError(t('set_branch_name_required'))
       return
     }
     setBusy(true)
@@ -81,12 +89,16 @@ function SettingsContent() {
         default_language: settings.default_language,
         receipt_footer: settings.receipt_footer,
       })
+      if (savedBranch && (branch.name !== savedBranch.name || branch.address !== savedBranch.address || branch.phone !== savedBranch.phone)) {
+        await api(db).updateBranch({ name: branch.name.trim(), address: branch.address, phone: branch.phone })
+      }
       if (canEditRoles) {
         if (managerRole && limits.manager !== savedLimits.manager) await api(db).updateRoleDiscountLimit(managerRole.id, limM)
         if (cashierRole && limits.cashier !== savedLimits.cashier) await api(db).updateRoleDiscountLimit(cashierRole.id, limC)
       }
       setSaved(settings)
       setSavedLimits(limits)
+      setSavedBranch(branch)
       setToast(t('common_success'))
     } catch (e: any) {
       setError(e.message)
@@ -130,10 +142,15 @@ function SettingsContent() {
       <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', alignItems: 'start' }}>
         <section className="basha-card flex flex-col gap-3">
           <h2 className="m-0 font-brand font-bold text-xl">{t('set_branch_info')}</h2>
-          <p className="m-0 text-xs" style={{ color: '#6E5446' }}>{t('set_branch_readonly_note')}</p>
-          <Field label={t('set_branch_name')}><input className="basha-input" value={branch.name} disabled style={{ background: '#F8F1EB' }} /></Field>
-          <Field label={t('common_phone')}><input className="basha-input" value={branch.phone ?? ''} disabled dir="ltr" style={{ background: '#F8F1EB' }} /></Field>
-          <Field label={t('set_address')}><input className="basha-input" value={branch.address ?? ''} disabled style={{ background: '#F8F1EB' }} /></Field>
+          <Field label={t('set_branch_name')}>
+            <input className="basha-input" value={branch.name} onChange={(e) => setBranch({ ...branch, name: e.target.value })} />
+          </Field>
+          <Field label={t('common_phone')}>
+            <input className="basha-input" value={branch.phone ?? ''} onChange={(e) => setBranch({ ...branch, phone: e.target.value || null })} dir="ltr" />
+          </Field>
+          <Field label={t('set_address')}>
+            <input className="basha-input" value={branch.address ?? ''} onChange={(e) => setBranch({ ...branch, address: e.target.value || null })} />
+          </Field>
           <Field label={t('set_receipt_footer')}>
             <input className="basha-input" value={settings.receipt_footer ?? ''} onChange={(e) => setSettings({ ...settings, receipt_footer: e.target.value })} />
           </Field>
@@ -142,7 +159,9 @@ function SettingsContent() {
         <section className="basha-card flex flex-col gap-3">
           <h2 className="m-0 font-brand font-bold text-xl">{t('set_general')}</h2>
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-            <Field label={t('set_currency')}><input className="basha-input" value={branch.currency} disabled style={{ background: '#F8F1EB' }} /></Field>
+            <Field label={t('set_currency')}>
+              <input className="basha-input" value={branch.currency} disabled style={{ background: '#F8F1EB' }} title={t('set_branch_readonly_note')} />
+            </Field>
             <Field label={t('set_vat_rate')}>
               <input className="basha-input" inputMode="decimal" value={settings.vat_rate_pct} onChange={(e) => setSettings({ ...settings, vat_rate_pct: e.target.value as any })} />
             </Field>

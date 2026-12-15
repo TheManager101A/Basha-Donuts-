@@ -374,6 +374,12 @@ export const api = (db: SupabaseClient) => ({
       receipt_footer: string | null
     }
   },
+  updateBranch: async (patch: { name: string; address: string | null; phone: string | null }) => {
+    const branch = await db.from('branches').select('id').single()
+    if (branch.error) throw branch.error
+    const r = await db.from('branches').update(patch).eq('id', branch.data.id)
+    if (r.error) throw r.error
+  },
   updateAppSettings: async (patch: Record<string, unknown>) => {
     const branch = await db.from('app_settings').select('branch_id').single()
     if (branch.error) throw branch.error
