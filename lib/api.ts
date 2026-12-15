@@ -163,7 +163,10 @@ export const api = (db: SupabaseClient) => ({
 
   // ============ recipes & production ============
   recipes: async () => {
-    const r = await db.from('recipes').select('*, recipe_items(id, material_id, qty)').order('name_en')
+    // raw_materials(...) is nested so a baker (production_record only, no see_costs) still gets
+    // ingredient names/units even though they cannot query raw_materials directly; Supabase/PostgREST
+    // returns null for the embedded row where RLS blocks it, which the UI handles gracefully.
+    const r = await db.from('recipes').select('*, recipe_items(id, material_id, qty, raw_materials(name_en, name_ar, base_unit))').order('name_en')
     if (r.error) throw r.error
     return r.data as any[]
   },
@@ -266,6 +269,24 @@ export const api = (db: SupabaseClient) => ({
   setEmployeePin: (id: string, pin: string) => rpc<void>(db, 'set_employee_pin', { p_id: id, p_pin: pin }),
   postEmployeeCash: (employeeId: string, type: 'advance' | 'deduction' | 'adjustment', amount: number, note: string) =>
     rpc<void>(db, 'post_employee_cash', { p_employee: employeeId, p_type: type, p_amount: amount, p_note: note }),
+  employeeCashHistory: async (employeeId: string, limit = 15) => {
+    const r = await db
+      .from('cash_transactions')
+      .select('id, type, amount, note, created_at')
+      .eq('employee_id', employeeId)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (r.error) throw r.error
+    return r.data as { id: string; type: string; amount: number; note: string | null; created_at: string }[]
+  },
+  updateRolePermissions: async (roleId: string, permissions: string[]) => {
+    const r = await db.from('roles').update({ permissions }).eq('id', roleId)
+    if (r.error) throw r.error
+  },
+  updateRoleDiscountLimit: async (roleId: string, pct: number) => {
+    const r = await db.from('roles').update({ discount_limit_pct: pct }).eq('id', roleId)
+    if (r.error) throw r.error
+  },
 
   // ============ expenses ============
   expenseCategories: async () => {
@@ -297,6 +318,43 @@ export const api = (db: SupabaseClient) => ({
       p_recurring: recurring,
       p_employee_id: employeeId ?? null,
     }),
+  updateExpense: async (id: string, patch: { description?: string | null; recurring?: boolean }) => {
+    const r = await db.from('expenses').update(patch).eq('id', id)
+    if (r.error) throw r.error
+  },
+
+  // ============ production & waste (reports) ============
+  productionInRange: async (from: string, to: string) => {
+    const r = await db
+      .from('production_batches')
+      .select('id, batches, expected_yield, actual_yield, total_cost, flavor_id, production_date, flavors(name_en,name_ar)')
+      .gte('production_date', from)
+      .lte('production_date', to)
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  // from/toExclusive are ISO timestamps; toExclusive should be the start of the day after the range ends
+  wasteInRange: async (fromIso: string, toExclusiveIso: string) => {
+    const r = await db
+      .from('stock_movements')
+      .select('qty, unit_cost, occurred_at')
+      .eq('movement_type', 'waste')
+      .gte('occurred_at', fromIso)
+      .lt('occurred_at', toExclusiveIso)
+    if (r.error) throw r.error
+    return r.data as { qty: number; unit_cost: number; occurred_at: string }[]
+  },
+
+  // ============ audit log (settings) ============
+  auditLog: async (limit = 100) => {
+    const r = await db
+      .from('audit_log')
+      .select('id, user_id, action, table_name, record_id, before, after, created_at')
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (r.error) throw r.error
+    return r.data as { id: number; user_id: string | null; action: string; table_name: string; record_id: string | null; before: any; after: any; created_at: string }[]
+  },
 
   // ============ settings ============
   branch: async () => {
