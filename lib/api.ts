@@ -140,12 +140,26 @@ export const api = (db: SupabaseClient) => ({
       p_supplier_id: supplierId,
       p_items: items,
       p_invoice_no: invoiceNo ?? null,
-      p_date: date ?? null,
+      // the RPC's own default (today()) only applies when the argument is omitted entirely;
+      // since supabase-js always sends every named key, an explicit null here would violate
+      // purchases.purchase_date's NOT NULL constraint, so default to today's date client-side.
+      p_date: date ?? new Date().toISOString().slice(0, 10),
       p_attachment_path: null,
       p_paid: paid,
     }),
   recordWaste: (itemType: 'raw' | 'finished', itemId: string, qty: number, reason: string) =>
     rpc<void>(db, 'record_waste', { p_item_type: itemType, p_item_id: itemId, p_qty: qty, p_reason: reason }),
+  materialMovements: async (materialId: string, limit = 10) => {
+    const r = await db
+      .from('stock_movements')
+      .select('id, movement_type, qty, unit_cost, note, occurred_at')
+      .eq('item_type', 'raw')
+      .eq('raw_material_id', materialId)
+      .order('occurred_at', { ascending: false })
+      .limit(limit)
+    if (r.error) throw r.error
+    return r.data as { id: string; movement_type: string; qty: number; unit_cost: number; note: string | null; occurred_at: string }[]
+  },
 
   // ============ recipes & production ============
   recipes: async () => {
