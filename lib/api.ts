@@ -86,4 +86,255 @@ export const api = (db: SupabaseClient) => ({
       'report_sales',
       { p_from: from, p_to: to, p_group: group }
     ),
+  profitReport: (from: string, to: string) => rpc<Record<string, any>>(db, 'report_profit', { p_from: from, p_to: to }),
+  employeeCashReport: (employeeId: string, from: string, to: string) =>
+    rpc<Record<string, any>>(db, 'report_employee_cash', { p_employee: employeeId, p_from: from, p_to: to }),
+
+  // ============ inventory (raw materials, suppliers, purchases, waste) ============
+  materialCategories: async () => {
+    const r = await db.from('material_categories').select('*').order('name_en')
+    if (r.error) throw r.error
+    return r.data as { id: string; name_en: string; name_ar: string }[]
+  },
+  suppliers: async () => {
+    const r = await db.from('suppliers').select('*').order('name')
+    if (r.error) throw r.error
+    return r.data as { id: string; name: string; phone: string | null; balance: number; is_active: boolean }[]
+  },
+  rawMaterials: async () => {
+    const r = await db.from('raw_materials').select('*, material_categories(name_en,name_ar)').order('name_en')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  addSupplier: async (name: string, phone?: string, address?: string) => {
+    const r = await db.from('suppliers').insert({ name, phone: phone || null, address: address || null }).select('id').single()
+    if (r.error) throw r.error
+    return r.data.id as string
+  },
+  addRawMaterial: async (m: {
+    name_en: string
+    name_ar: string
+    category_id?: string | null
+    base_unit: string
+    purchase_unit: string
+    conversion: number
+    min_qty: number
+    default_supplier_id?: string | null
+  }) => {
+    const r = await db.from('raw_materials').insert(m).select('id').single()
+    if (r.error) throw r.error
+    return r.data.id as string
+  },
+  updateRawMaterial: async (id: string, patch: Record<string, unknown>) => {
+    const r = await db.from('raw_materials').update(patch).eq('id', id)
+    if (r.error) throw r.error
+  },
+  receivePurchase: (
+    supplierId: string | null,
+    items: { material_id: string; qty: number; unit_cost: number }[],
+    invoiceNo?: string,
+    date?: string,
+    paid = false
+  ) =>
+    rpc<string>(db, 'receive_purchase', {
+      p_supplier_id: supplierId,
+      p_items: items,
+      p_invoice_no: invoiceNo ?? null,
+      p_date: date ?? null,
+      p_attachment_path: null,
+      p_paid: paid,
+    }),
+  recordWaste: (itemType: 'raw' | 'finished', itemId: string, qty: number, reason: string) =>
+    rpc<void>(db, 'record_waste', { p_item_type: itemType, p_item_id: itemId, p_qty: qty, p_reason: reason }),
+
+  // ============ recipes & production ============
+  recipes: async () => {
+    const r = await db.from('recipes').select('*, recipe_items(id, material_id, qty)').order('name_en')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  addRecipe: async (r: { name_en: string; name_ar: string; type: 'base' | 'topping' | 'drink'; yield_qty: number }) => {
+    const res = await db.from('recipes').insert(r).select('id').single()
+    if (res.error) throw res.error
+    return res.data.id as string
+  },
+  updateRecipe: async (id: string, patch: Record<string, unknown>) => {
+    const r = await db.from('recipes').update(patch).eq('id', id)
+    if (r.error) throw r.error
+  },
+  setRecipeItems: async (recipeId: string, items: { material_id: string; qty: number }[]) => {
+    const del = await db.from('recipe_items').delete().eq('recipe_id', recipeId)
+    if (del.error) throw del.error
+    if (items.length === 0) return
+    const ins = await db.from('recipe_items').insert(items.map((i) => ({ recipe_id: recipeId, ...i })))
+    if (ins.error) throw ins.error
+  },
+  flavors: async () => {
+    const r = await db.from('flavors').select('*').order('sort_order')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  addFlavor: async (f: { name_en: string; name_ar: string; extra_price?: number; topping_recipe_id?: string | null; color?: string; sort_order?: number }) => {
+    const r = await db.from('flavors').insert(f).select('id').single()
+    if (r.error) throw r.error
+    return r.data.id as string
+  },
+  updateFlavor: async (id: string, patch: Record<string, unknown>) => {
+    const r = await db.from('flavors').update(patch).eq('id', id)
+    if (r.error) throw r.error
+  },
+  recordProduction: (recipeId: string, flavorId: string, batches: number, actualYield: number, date?: string, note?: string) =>
+    rpc<Record<string, any>>(db, 'record_production', {
+      p_recipe_id: recipeId,
+      p_flavor_id: flavorId,
+      p_batches: batches,
+      p_actual_yield: actualYield,
+      p_date: date ?? null,
+      p_note: note ?? null,
+    }),
+  productionBatches: async () => {
+    const r = await db.from('production_batches').select('*, flavors(name_en,name_ar), recipes(name_en,name_ar)').order('created_at', { ascending: false }).limit(50)
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+
+  // ============ products ============
+  products: async () => {
+    const r = await db.from('products').select('*').order('sort_order')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  addProduct: async (p: Record<string, unknown>) => {
+    const r = await db.from('products').insert(p).select('id').single()
+    if (r.error) throw r.error
+    return r.data.id as string
+  },
+  updateProduct: async (id: string, patch: Record<string, unknown>) => {
+    const r = await db.from('products').update(patch).eq('id', id)
+    if (r.error) throw r.error
+  },
+
+  // ============ stocktake ============
+  stocktakes: async () => {
+    const r = await db.from('stocktakes').select('*').order('created_at', { ascending: false })
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  stocktakeItems: async (stocktakeId: string) => {
+    const r = await db.from('v_stocktake_items').select('*').eq('stocktake_id', stocktakeId)
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  startStocktake: (from: string, to: string, scope: 'raw' | 'finished' | 'both' = 'both') =>
+    rpc<string>(db, 'start_stocktake', { p_from: from, p_to: to, p_scope: scope }),
+  setStocktakeCount: (itemId: string, counted: number | null) => rpc<void>(db, 'set_stocktake_count', { p_item_id: itemId, p_counted: counted }),
+  cancelStocktake: (id: string) => rpc<void>(db, 'cancel_stocktake', { p_id: id }),
+  approveStocktake: (id: string) => rpc<Record<string, any>>(db, 'approve_stocktake', { p_id: id }),
+
+  // ============ employees ============
+  profiles: async () => {
+    const r = await db.from('v_profiles').select('*').order('full_name')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  roles: async () => {
+    const r = await db.from('roles').select('*').order('is_owner', { ascending: false })
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  employeeBalances: async () => {
+    const r = await db.from('v_employee_balances').select('*')
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  updateEmployee: (id: string, fullName: string, roleId: string, phone: string | null, isActive: boolean, language?: 'ar' | 'en') =>
+    rpc<void>(db, 'update_employee', { p_id: id, p_full_name: fullName, p_role_id: roleId, p_phone: phone, p_is_active: isActive, p_language: language ?? null }),
+  setEmployeePin: (id: string, pin: string) => rpc<void>(db, 'set_employee_pin', { p_id: id, p_pin: pin }),
+  postEmployeeCash: (employeeId: string, type: 'advance' | 'deduction' | 'adjustment', amount: number, note: string) =>
+    rpc<void>(db, 'post_employee_cash', { p_employee: employeeId, p_type: type, p_amount: amount, p_note: note }),
+
+  // ============ expenses ============
+  expenseCategories: async () => {
+    const r = await db.from('expense_categories').select('*').order('name_en')
+    if (r.error) throw r.error
+    return r.data as { id: string; name_en: string; name_ar: string }[]
+  },
+  expenses: async (limit = 200) => {
+    const r = await db.from('expenses').select('*, expense_categories(name_en,name_ar)').order('expense_date', { ascending: false }).limit(limit)
+    if (r.error) throw r.error
+    return r.data as any[]
+  },
+  recordExpense: (
+    categoryId: string,
+    amount: number,
+    paidFrom: 'owner_cash' | 'bank_transfer' | 'card' | 'employee_cash',
+    date?: string,
+    description?: string,
+    recurring = false,
+    employeeId?: string
+  ) =>
+    rpc<string>(db, 'record_expense', {
+      p_category_id: categoryId,
+      p_amount: amount,
+      p_paid_from: paidFrom,
+      p_date: date ?? null,
+      p_description: description ?? null,
+      p_attachment_path: null,
+      p_recurring: recurring,
+      p_employee_id: employeeId ?? null,
+    }),
+
+  // ============ settings ============
+  branch: async () => {
+    const r = await db.from('branches').select('*').single()
+    if (r.error) throw r.error
+    return r.data as { id: string; name: string; address: string | null; phone: string | null; currency: string }
+  },
+  appSettings: async () => {
+    const r = await db.from('app_settings').select('*').single()
+    if (r.error) throw r.error
+    return r.data as {
+      branch_id: string
+      allow_negative_stock: boolean
+      show_vat: boolean
+      vat_rate_pct: number
+      default_language: 'ar' | 'en'
+      receipt_footer: string | null
+    }
+  },
+  updateAppSettings: async (patch: Record<string, unknown>) => {
+    const branch = await db.from('app_settings').select('branch_id').single()
+    if (branch.error) throw branch.error
+    const r = await db.from('app_settings').update(patch).eq('branch_id', branch.data.branch_id)
+    if (r.error) throw r.error
+  },
+
+  // ============ edge functions ============
+  createEmployee: async (payload: {
+    full_name: string
+    role_id: string
+    phone?: string
+    hire_date?: string
+    language?: 'ar' | 'en'
+    pin?: string
+    email?: string
+    password?: string
+  }) => {
+    const r = await db.functions.invoke('create-employee', { body: payload })
+    if (r.error) throw new Error((r.error as any)?.context?.body ? JSON.stringify((r.error as any).context.body) : r.error.message)
+    return r.data as { id: string }
+  },
+  exportReport: async (payload: {
+    report: 'sales' | 'profit' | 'inventory' | 'employee_cash'
+    from: string
+    to: string
+    group?: string
+    employee_id?: string
+    format?: 'xlsx' | 'csv'
+    lang?: 'ar' | 'en'
+  }) => {
+    const r = await db.functions.invoke('export-report', { body: payload })
+    if (r.error) throw r.error
+    return r.data as Blob
+  },
 })
