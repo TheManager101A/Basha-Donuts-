@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-orange: #f26522;
+  --color-brand-orange-dark: #c94a12;
+  --color-brand-dark: #121212;
+  --color-brand-ink: #2b1a12;
+  --color-brand-cream: #fff8f2;
+  --color-brand-border: #e6cfc0;
+  --color-brand-muted: #6e5446;
+  --radius-card: 18px;
+  --font-brand: 'Baloo Bhaijaan 2', sans-serif;
+}
+
 :root {
   --brand-orange: #f26522;
   --brand-orange-dark: #c94a12;
@@ -72,4 +84,64 @@ html[lang='ar'] body {
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
+}
+
+.basha-key {
+  height: 64px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--brand-ink);
+  box-shadow: 0 2px 10px rgba(201, 74, 18, 0.1);
+  font: 600 28px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.basha-key:hover {
+  background: #ffe8dc;
+}
+
+.basha-key:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.basha-tile {
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: #fff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: Cairo, sans-serif;
+  color: var(--brand-ink);
+  box-shadow: 0 2px 10px rgba(201, 74, 18, 0.08);
+}
+
+.basha-tile:hover {
+  border-color: var(--brand-orange);
+}
+
+.basha-tile:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.basha-qb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: #ffe8dc;
+  color: var(--brand-ink);
+  font: 700 18px Cairo, sans-serif;
+  cursor: pointer;
+}
+
+.basha-nav a:hover {
+  background: #232323;
+  color: #fff;
 }

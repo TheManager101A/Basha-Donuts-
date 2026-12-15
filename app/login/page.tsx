@@ -80,124 +80,207 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6" dir={dir}>
-      <div className="w-full max-w-sm flex flex-col gap-5">
-        <div className="flex flex-col items-center gap-2">
-          <div
-            className="font-brand text-2xl font-bold"
-            style={{ color: '#2B1A12' }}
+    <div
+      dir={dir}
+      className="flex-1 flex flex-wrap min-h-screen relative"
+      style={{ background: '#121212', color: '#fff' }}
+    >
+      {/* language toggle */}
+      <div className="absolute z-10" style={{ top: 20, [dir === 'rtl' ? 'insetInlineEnd' : 'insetInlineStart']: 24 } as React.CSSProperties}>
+        <div
+          role="group"
+          aria-label="Language"
+          className="flex gap-0.5 p-[3px] rounded-xl bg-white"
+          style={{ border: '1.5px solid #E6CFC0' }}
+        >
+          <button
+            onClick={() => setLang('en')}
+            className="flex items-center justify-center rounded-lg text-sm font-bold"
+            style={{ minWidth: 44, height: 38, padding: '0 10px', background: lang === 'en' ? '#2B1A12' : 'transparent', color: lang === 'en' ? '#fff' : '#2B1A12' }}
           >
-            {t('appName')}
+            EN
+          </button>
+          <button
+            onClick={() => setLang('ar')}
+            className="flex items-center justify-center rounded-lg text-sm font-bold font-brand"
+            style={{ minWidth: 44, height: 38, padding: '0 10px', background: lang === 'ar' ? '#2B1A12' : 'transparent', color: lang === 'ar' ? '#fff' : '#2B1A12' }}
+          >
+            ع
+          </button>
+        </div>
+      </div>
+
+      {/* brand / decorative pane */}
+      <div className="hidden md:flex relative flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 420 }}>
+        <div
+          aria-hidden
+          className="absolute"
+          style={{ width: 560, height: 560, transform: 'rotate(45deg)', borderRadius: 72, background: '#F26522', opacity: 0.16 }}
+        />
+        <div
+          aria-hidden
+          className="absolute"
+          style={{ width: 420, height: 420, transform: 'rotate(45deg)', borderRadius: 56, border: '2px solid #F26522', opacity: 0.45 }}
+        />
+        <div className="relative flex flex-col items-center gap-6">
+          <div
+            className="flex items-center justify-center font-brand font-extrabold"
+            style={{ width: 220, height: 220, borderRadius: 32, background: '#F26522', color: '#121212', fontSize: 64 }}
+          >
+            B
           </div>
-          <div className="flex gap-1 p-1 rounded-xl bg-white border border-[#E6CFC0]">
-            <button
-              onClick={() => setLang('ar')}
-              className="h-9 min-w-11 px-3 rounded-lg text-sm font-bold"
-              style={{ background: lang === 'ar' ? '#2B1A12' : 'transparent', color: lang === 'ar' ? '#fff' : '#2B1A12' }}
+          <p className="m-0 font-brand font-bold text-2xl" style={{ color: '#FFE8DC' }}>
+            {t('appTagline')}
+          </p>
+        </div>
+      </div>
+
+      {/* form pane */}
+      <div
+        className="flex-none w-full md:w-[560px] box-border flex flex-col gap-4"
+        style={{ background: '#FFF8F2', color: '#2B1A12', padding: '84px 40px 40px' }}
+      >
+        <div className="flex flex-col gap-1">
+          <div className="flex md:hidden items-center gap-2 mb-4">
+            <div
+              className="flex items-center justify-center font-brand font-extrabold rounded-xl"
+              style={{ width: 44, height: 44, background: '#F26522', color: '#121212' }}
             >
-              ع
-            </button>
-            <button
-              onClick={() => setLang('en')}
-              className="h-9 min-w-11 px-3 rounded-lg text-sm font-bold"
-              style={{ background: lang === 'en' ? '#2B1A12' : 'transparent', color: lang === 'en' ? '#fff' : '#2B1A12' }}
-            >
-              EN
-            </button>
+              B
+            </div>
+            <span className="font-brand text-xl font-bold">{t('appName')}</span>
           </div>
         </div>
 
-        <div className="basha-card flex flex-col gap-4">
-          <div className="flex gap-2 p-1 rounded-xl bg-[#FFF8F2]">
-            <button
-              onClick={() => { setTab('pin'); setError(null) }}
-              className="flex-1 h-10 rounded-lg text-sm font-semibold"
-              style={{ background: tab === 'pin' ? '#F26522' : 'transparent', color: tab === 'pin' ? '#121212' : '#2B1A12' }}
-            >
-              {t('login_pin_tab')}
-            </button>
-            <button
-              onClick={() => { setTab('email'); setError(null) }}
-              className="flex-1 h-10 rounded-lg text-sm font-semibold"
-              style={{ background: tab === 'email' ? '#F26522' : 'transparent', color: tab === 'email' ? '#121212' : '#2B1A12' }}
-            >
-              {t('login_email_tab')}
-            </button>
-          </div>
+        <div role="tablist" className="flex gap-2 bg-white rounded-2xl p-1.5" style={{ border: '1.5px solid #F1E2D6' }}>
+          <button
+            role="tab"
+            aria-selected={tab === 'pin'}
+            onClick={() => { setTab('pin'); setError(null) }}
+            className="flex-1 h-11 rounded-xl font-bold text-[15px] font-brand"
+            style={{ background: tab === 'pin' ? '#2B1A12' : 'transparent', color: tab === 'pin' ? '#fff' : '#2B1A12' }}
+          >
+            {t('login_pin_tab')}
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'email'}
+            onClick={() => { setTab('email'); setError(null) }}
+            className="flex-1 h-11 rounded-xl font-bold text-[15px] font-brand"
+            style={{ background: tab === 'email' ? '#2B1A12' : 'transparent', color: tab === 'email' ? '#fff' : '#2B1A12' }}
+          >
+            {t('login_email_tab')}
+          </button>
+        </div>
 
-          {error && (
-            <p className="text-sm font-semibold rounded-lg px-3 py-2" style={{ background: '#F9DADA', color: '#8E1F1F' }}>
-              {error}
-            </p>
-          )}
-
-          {tab === 'pin' ? (
-            <div className="flex flex-col items-center gap-4">
-              <p className="text-sm text-[#6E5446]">{t('login_pin_prompt')}</p>
-              <div className="flex gap-2" dir="ltr">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-9 h-11 rounded-lg border-2 flex items-center justify-center text-xl font-bold"
-                    style={{ borderColor: i < pin.length ? '#F26522' : '#E6CFC0' }}
-                  >
-                    {i < pin.length ? '•' : ''}
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-3 gap-2 w-full" dir="ltr">
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => pressDigit(d)}
-                    disabled={busy}
-                    className="h-14 rounded-xl text-xl font-bold bg-white border border-[#E6CFC0] active:bg-[#FFE8DC]"
-                  >
-                    {d}
-                  </button>
-                ))}
-                <button onClick={clearPin} disabled={busy} className="h-14 rounded-xl text-sm font-semibold bg-white border border-[#E6CFC0]">
-                  {t('login_clear')}
+        {tab === 'pin' ? (
+          <>
+            <div className="flex flex-col gap-1">
+              <h1 className="m-0 font-brand font-extrabold" style={{ fontSize: 32 }}>
+                {t('login_pin_prompt')}
+              </h1>
+              <p className="m-0 text-[15px]" style={{ color: '#6E5446' }}>
+                {t('login_pin_sub')}
+              </p>
+            </div>
+            <div aria-label={t('login_pin_prompt')} className="flex gap-4 justify-center py-1" dir="ltr">
+              {Array.from({ length: Math.max(4, pin.length) }).map((_, i) => (
+                <span
+                  key={i}
+                  className="rounded-full"
+                  style={{
+                    width: 18,
+                    height: 18,
+                    border: `2px solid ${error ? '#C62F2F' : '#F26522'}`,
+                    background: i < pin.length ? (error ? '#C62F2F' : '#F26522') : 'transparent',
+                  }}
+                />
+              ))}
+            </div>
+            <div dir="ltr" className="grid grid-cols-3 gap-3">
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                <button key={d} className="basha-key" onClick={() => pressDigit(d)} disabled={busy}>
+                  {d}
                 </button>
-                <button
-                  onClick={() => pressDigit('0')}
-                  disabled={busy}
-                  className="h-14 rounded-xl text-xl font-bold bg-white border border-[#E6CFC0] active:bg-[#FFE8DC]"
-                >
-                  0
-                </button>
-                <button onClick={backspace} disabled={busy} className="h-14 rounded-xl text-sm font-semibold bg-white border border-[#E6CFC0]">
-                  ⌫
-                </button>
-              </div>
-              <button className="basha-btn-primary w-full" disabled={busy || pin.length < 4} onClick={() => submitPin(pin)}>
-                {t('login_signin')}
+              ))}
+              <button className="basha-key" style={{ fontSize: 16, color: '#6E5446', fontFamily: 'Cairo, sans-serif' }} onClick={clearPin} disabled={busy}>
+                {t('login_clear')}
+              </button>
+              <button className="basha-key" onClick={() => pressDigit('0')} disabled={busy}>
+                0
+              </button>
+              <button
+                className="basha-key"
+                aria-label={t('login_backspace')}
+                style={{ fontSize: 16, color: '#6E5446', fontFamily: 'Cairo, sans-serif' }}
+                onClick={backspace}
+                disabled={busy}
+              >
+                {t('login_backspace')}
               </button>
             </div>
-          ) : (
+            <button
+              className="flex items-center justify-center rounded-2xl font-bold text-[17px] w-full"
+              style={{ height: 56, border: 0, background: '#C94A12', color: '#fff', cursor: 'pointer', opacity: pin.length >= 4 && !busy ? 1 : 0.6 }}
+              disabled={busy || pin.length < 4}
+              onClick={() => submitPin(pin)}
+            >
+              {t('login_signin')}
+            </button>
+            <p role="status" className="m-0 text-sm text-center" style={{ minHeight: 20, color: error ? '#8E1F1F' : '#1F5C36' }}>
+              {error}
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col gap-1">
+              <h1 className="m-0 font-brand font-extrabold" style={{ fontSize: 32 }}>
+                {t('login_email_title')}
+              </h1>
+              <p className="m-0 text-[15px]" style={{ color: '#6E5446' }}>
+                {t('login_email_sub')}
+              </p>
+            </div>
             <form className="flex flex-col gap-3" onSubmit={submitEmail}>
-              <input
-                className="basha-input"
-                type="email"
-                placeholder={t('login_email')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <input
-                className="basha-input"
-                type="password"
-                placeholder={t('login_password')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <button className="basha-btn-primary" disabled={busy} type="submit">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="lg-email" className="text-[13px] font-semibold" style={{ color: '#6E5446' }}>
+                  {t('login_email')}
+                </label>
+                <input
+                  id="lg-email"
+                  className="basha-input"
+                  dir="ltr"
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="lg-pass" className="text-[13px] font-semibold" style={{ color: '#6E5446' }}>
+                  {t('login_password')}
+                </label>
+                <input
+                  id="lg-pass"
+                  className="basha-input"
+                  dir="ltr"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <button className="basha-btn-primary" style={{ height: 56, borderRadius: 16, fontSize: 17 }} disabled={busy} type="submit">
                 {t('login_signin')}
               </button>
+              <p role="status" className="m-0 text-sm text-center" style={{ minHeight: 20, color: error ? '#8E1F1F' : '#1F5C36' }}>
+                {error}
+              </p>
             </form>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   )

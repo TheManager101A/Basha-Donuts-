@@ -148,66 +148,96 @@ function PosContent() {
   return (
     <div className="flex flex-wrap gap-5 items-start">
       <div className="flex-1 flex flex-col gap-5" style={{ flexBasis: 480 }}>
-        <h1 className="font-brand text-3xl font-extrabold">{t('pos_title')}</h1>
+        <h1 className="m-0 font-brand font-extrabold" style={{ fontSize: 36 }}>{t('pos_title')}</h1>
         {error && <p className="text-[#8E1F1F] text-sm font-semibold basha-card">{error}</p>}
         {lastReceipt && (
-          <p className="text-sm font-semibold rounded-xl px-3 py-2" style={{ background: '#DFF3E6', color: '#1F5C36' }}>
+          <p className="text-sm font-semibold rounded-xl px-3 py-2 m-0" style={{ background: '#DFF3E6', color: '#1F5C36' }}>
             {t('pos_sale_success')} · {lastReceipt}
           </p>
         )}
         {Object.entries(grouped).map(([cat, items]) => (
-          <div key={cat} className="flex flex-col gap-2">
-            <h2 className="font-brand text-lg font-bold capitalize">{cat}</h2>
-            <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))' }}>
-              {items.map((p) => (
-                <button key={p.product_id} onClick={() => handleProductClick(p)} className="basha-card text-left flex flex-col gap-1 cursor-pointer">
-                  <span className="font-semibold text-sm">{name(p.name_en, p.name_ar)}</span>
-                  <span className="text-[#C94A12] font-bold">{formatShekel(p.price, lang)}</span>
-                </button>
-              ))}
+          <div key={cat} className="flex flex-col gap-3">
+            <h2 className="font-brand text-lg font-bold capitalize m-0">{cat}</h2>
+            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))' }}>
+              {items.map((p) => {
+                return (
+                  <button key={p.product_id} onClick={() => handleProductClick(p)} className="basha-tile">
+                    <svg width="64" height="64" viewBox="0 0 80 80" aria-hidden="true">
+                      <circle cx="40" cy="40" r="36" fill="#E9B98A" />
+                      <circle cx="40" cy="40" r="30" fill="#F26522" />
+                      <circle cx="40" cy="40" r="11" fill="#FFF8F2" />
+                    </svg>
+                    <span className="font-bold text-[15px]">{name(p.name_en, p.name_ar)}</span>
+                    <span className="text-sm font-semibold" style={{ color: '#C94A12' }}>{formatShekel(p.price, lang)}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="basha-card flex flex-col gap-3" style={{ flex: '1 1 300px', maxWidth: 360 }}>
-        <h2 className="font-brand text-xl font-bold m-0">{t('pos_cart')}</h2>
-        {cart.length === 0 ? (
-          <p className="text-[#6E5446] text-sm">{t('pos_empty_cart')}</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {cart.map((l) => (
-              <div key={l.key} className="flex justify-between items-center text-sm border-b border-[#F1E2D6] pb-2">
-                <div>
-                  <div className="font-semibold">{name(l.product.name_en, l.product.name_ar)}{l.flavor ? ` · ${name(l.flavor.name_en, l.flavor.name_ar)}` : ''}</div>
-                  <div className="text-[#6E5446]">{formatShekel(l.unitPrice, lang)}</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button className="w-7 h-7 rounded-full bg-[#FFE8DC] font-bold" onClick={() => changeQty(l.key, -1)}>
-                    −
-                  </button>
-                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>{l.qty}</span>
-                  <button className="w-7 h-7 rounded-full bg-[#FFE8DC] font-bold" onClick={() => changeQty(l.key, 1)}>
-                    +
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="flex justify-between font-bold text-lg pt-2 border-t border-[#F1E2D6]">
-          <span>{t('pos_total')}</span>
-          <span>{formatShekel(total, lang)}</span>
+      <aside
+        aria-label={t('pos_cart')}
+        className="flex-1 flex flex-col gap-3.5 box-border p-6"
+        style={{ flexBasis: 340, maxWidth: 420, background: '#fff', borderInlineStart: '1px solid #F1E2D6' }}
+      >
+        <div className="flex justify-between items-center">
+          <h2 className="m-0 font-brand font-bold" style={{ fontSize: 24 }}>{t('pos_cart')}</h2>
+          {cart.length > 0 && (
+            <button className="border-0 bg-transparent font-semibold text-sm" style={{ color: '#C94A12', cursor: 'pointer' }} onClick={() => setCart([])}>
+              {t('pos_clear')}
+            </button>
+          )}
         </div>
-        <div className="flex gap-2">
-          <button className="basha-btn-secondary flex-1" disabled={busy || cart.length === 0} onClick={() => charge('card')}>
+        <div className="flex-1 flex flex-col gap-2.5 overflow-auto" style={{ minHeight: 0 }}>
+          {cart.length === 0 ? (
+            <p className="my-6 text-center text-[15px]" style={{ color: '#6E5446' }}>{t('pos_empty_cart')}</p>
+          ) : (
+            cart.map((l) => (
+              <div key={l.key} className="flex items-center gap-2.5 rounded-2xl" style={{ padding: '10px 12px', background: '#FFF8F2' }}>
+                <span className="rounded-full flex-none" style={{ width: 14, height: 14, background: '#F26522' }} />
+                <div className="flex-1 min-w-0">
+                  <p className="m-0 font-semibold text-[15px] truncate">
+                    {name(l.product.name_en, l.product.name_ar)}
+                    {l.flavor ? ` · ${name(l.flavor.name_en, l.flavor.name_ar)}` : ''}
+                  </p>
+                  <p className="m-0 text-[13px]" style={{ color: '#6E5446' }}>{formatShekel(l.unitPrice, lang)}</p>
+                </div>
+                <button className="basha-qb" aria-label="-" onClick={() => changeQty(l.key, -1)}>−</button>
+                <span className="w-6 text-center font-bold" style={{ fontVariantNumeric: 'tabular-nums' }}>{l.qty}</span>
+                <button className="basha-qb" aria-label="+" onClick={() => changeQty(l.key, 1)}>+</button>
+              </div>
+            ))
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5 pt-3" style={{ borderTop: '1px dashed #E6CFC0', fontVariantNumeric: 'tabular-nums' }}>
+          <div className="flex justify-between font-extrabold" style={{ fontSize: 26 }}>
+            <span>{t('pos_total')}</span>
+            <span>{formatShekel(total, lang)}</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button className="basha-btn-secondary" disabled={busy || cart.length === 0} onClick={() => charge('card')}>
             {t('pos_pay_card')}
           </button>
-          <button className="basha-btn-primary flex-1" disabled={busy || cart.length === 0} onClick={() => charge('cash')}>
+          <button
+            className="rounded-2xl border-0 font-bold"
+            style={{ height: 48, background: '#FFE8DC', color: '#2B1A12' }}
+            disabled={busy || cart.length === 0}
+          >
             {t('pos_pay_cash')}
           </button>
         </div>
-      </div>
+        <button
+          className="rounded-2xl border-0 font-bold text-white"
+          style={{ height: 60, background: '#C94A12', fontSize: 18, cursor: 'pointer' }}
+          disabled={busy || cart.length === 0}
+          onClick={() => charge('cash')}
+        >
+          {t('pos_charge')} · {formatShekel(total, lang)}
+        </button>
+      </aside>
 
       {flavorPicker && (
         <div className="fixed inset-0 flex items-center justify-center p-6" style={{ background: 'rgba(43,26,18,.4)', zIndex: 20 }} onClick={() => setFlavorPicker(null)}>

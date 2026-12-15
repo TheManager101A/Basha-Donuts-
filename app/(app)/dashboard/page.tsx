@@ -50,21 +50,33 @@ function DashboardContent() {
   const maxBar = Math.max(1, ...data.by_hour.map((h) => h.revenue || 0))
 
   const kpis = [
-    { label: t('dashboard_sales'), value: formatShekel(data.sales, lang) },
-    { label: t('dashboard_orders'), value: String(data.orders) },
-    { label: t('dashboard_avg_ticket'), value: data.avg_ticket != null ? formatShekel(data.avg_ticket, lang) : '—' },
-    ...(data.gross_profit != null ? [{ label: t('dashboard_gross_profit'), value: formatShekel(data.gross_profit, lang) }] : []),
-    { label: t('dashboard_donuts_sold'), value: String(data.donuts_sold) },
+    { label: t('dashboard_sales'), value: formatShekel(data.sales, lang), dark: false },
+    { label: t('dashboard_orders'), value: String(data.orders), dark: false },
+    { label: t('dashboard_avg_ticket'), value: data.avg_ticket != null ? formatShekel(data.avg_ticket, lang) : '—', dark: false },
+    ...(data.gross_profit != null ? [{ label: t('dashboard_gross_profit'), value: formatShekel(data.gross_profit, lang), dark: false }] : []),
+    { label: t('dashboard_donuts_sold'), value: String(data.donuts_sold), dark: true },
   ]
+
+  const greeting = new Date().getHours() < 12 ? t('dashboard_good_morning') : t('dashboard_good_evening')
+  const today = new Date().toLocaleDateString(lang === 'ar' ? 'ar' : 'en', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-brand text-3xl font-extrabold">{t('nav_dashboard')}</h1>
+      <div className="flex flex-wrap gap-4 items-end justify-between">
+        <div>
+          <p className="m-0 text-sm" style={{ color: '#6E5446' }}>{today}</p>
+          <h1 className="m-0 mt-0.5 font-brand font-extrabold" style={{ fontSize: 36 }}>{greeting}</h1>
+        </div>
+      </div>
 
       <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))' }}>
         {kpis.map((k) => (
-          <div key={k.label} className="basha-card">
-            <p className="text-sm text-[#6E5446] m-0">{k.label}</p>
+          <div
+            key={k.label}
+            className="basha-card"
+            style={k.dark ? { background: '#2B1A12', color: '#fff' } : undefined}
+          >
+            <p className="text-sm m-0" style={{ color: k.dark ? '#E6CFC0' : '#6E5446' }}>{k.label}</p>
             <p className="text-3xl font-extrabold mt-1.5" style={{ fontVariantNumeric: 'tabular-nums' }}>
               {k.value}
             </p>
@@ -78,31 +90,47 @@ function DashboardContent() {
           {data.by_hour.length === 0 ? (
             <p className="text-[#6E5446] text-sm">{t('dashboard_no_data')}</p>
           ) : (
-            <div dir="ltr" className="flex items-end gap-1.5" style={{ height: 180 }}>
-              {data.by_hour.map((h) => (
-                <div key={h.hour} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
-                  <span className="text-xs text-[#6E5446]" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {h.revenue}
+            <div dir="ltr" style={{ borderBottom: '1.5px solid #F1E2D6' }}>
+              <div className="flex items-end gap-1.5" style={{ height: 180 }}>
+                {data.by_hour.map((h) => (
+                  <div key={h.hour} className="flex-1 flex flex-col items-center justify-end gap-1.5 h-full">
+                    <span className="text-xs text-[#6E5446]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {h.revenue}
+                    </span>
+                    <div
+                      className="w-full rounded-t-lg"
+                      style={{ background: h.revenue === maxBar ? '#F26522' : '#F7B48F', height: `${Math.max(4, (h.revenue / maxBar) * 170)}px` }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-1.5 mt-2">
+                {data.by_hour.map((h) => (
+                  <span key={h.hour} className="flex-1 text-center text-xs" style={{ color: '#6E5446' }}>
+                    {h.hour}
                   </span>
-                  <div
-                    className="w-full rounded-t-md"
-                    style={{ background: '#F26522', height: `${Math.max(4, (h.revenue / maxBar) * 150)}px` }}
-                  />
-                  <span className="text-[11px] text-[#6E5446]">{h.hour}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </section>
         <section className="basha-card flex flex-col gap-3" style={{ flex: '1 1 260px' }}>
           <h2 className="font-brand text-xl font-bold m-0">{t('dashboard_top_flavors')}</h2>
           {data.top_flavors.length === 0 && <p className="text-[#6E5446] text-sm">{t('dashboard_no_data')}</p>}
-          {data.top_flavors.map((f) => (
-            <div key={f.flavor_id} className="flex justify-between text-sm">
-              <span className="font-semibold">{name(f.name_en, f.name_ar)}</span>
-              <span style={{ fontVariantNumeric: 'tabular-nums' }}>{f.qty}</span>
-            </div>
-          ))}
+          {(() => {
+            const maxQty = Math.max(1, ...data.top_flavors.map((f) => f.qty))
+            return data.top_flavors.map((f) => (
+              <div key={f.flavor_id} className="flex flex-col gap-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="font-semibold">{name(f.name_en, f.name_ar)}</span>
+                  <span style={{ color: '#6E5446', fontVariantNumeric: 'tabular-nums' }}>{f.qty}</span>
+                </div>
+                <div className="rounded-full" style={{ height: 10, background: '#FFE8DC' }}>
+                  <div className="rounded-full" style={{ height: 10, background: '#F26522', width: `${Math.round((f.qty / maxQty) * 100)}%` }} />
+                </div>
+              </div>
+            ))
+          })()}
         </section>
       </div>
 

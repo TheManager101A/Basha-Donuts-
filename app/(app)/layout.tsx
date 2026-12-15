@@ -31,10 +31,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex-1 flex flex-wrap min-h-screen">
       <nav
         aria-label="Main"
-        className="flex-1 flex flex-col gap-1 box-border"
+        className="basha-nav flex-1 flex flex-col gap-1 box-border"
         style={{ flexBasis: 220, maxWidth: 248, background: '#121212', padding: '24px 16px' }}
       >
-        <div className="flex items-center gap-3 px-1 pb-4">
+        <Link href={items[0]?.href ?? '/dashboard'} className="flex items-center gap-3 px-1 pb-4 no-underline">
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center font-brand text-lg font-bold"
             style={{ background: '#F26522', color: '#121212' }}
@@ -42,6 +42,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             B
           </div>
           <span className="font-brand text-xl font-bold text-white">{t('appName')}</span>
+        </Link>
+
+        <div
+          className="flex items-center gap-2.5 rounded-2xl mb-2"
+          style={{ padding: '10px 12px', background: '#1E1E1E' }}
+        >
+          <span
+            className="rounded-full flex items-center justify-center font-extrabold flex-none"
+            style={{ width: 36, height: 36, background: '#F26522', color: '#121212' }}
+          >
+            {whoami.full_name?.slice(0, 1)}
+          </span>
+          <span className="flex flex-col min-w-0">
+            <b className="text-white text-sm truncate">{whoami.full_name}</b>
+            <span className="text-xs truncate" style={{ color: '#BFB3AA' }}>
+              {lang === 'ar' ? whoami.role_ar : whoami.role_en}
+            </span>
+          </span>
         </div>
 
         {items.map((item) => {
@@ -89,9 +107,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </button>
       </nav>
       <main className="box-border flex flex-col gap-5" style={{ flex: '999 1 560px', minWidth: 0, padding: '32px 40px' }}>
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <p className="text-sm text-[#6E5446]">{whoami.full_name} · {lang === 'ar' ? whoami.role_ar : whoami.role_en}</p>
-        </div>
         {children}
       </main>
     </div>
