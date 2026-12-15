@@ -35,12 +35,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         style={{ flexBasis: 220, maxWidth: 248, background: '#121212', padding: '24px 16px' }}
       >
         <Link href={items[0]?.href ?? '/dashboard'} className="flex items-center gap-3 px-1 pb-4 no-underline">
-          <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center font-brand text-lg font-bold"
-            style={{ background: '#F26522', color: '#121212' }}
-          >
-            B
-          </div>
+          <img
+            src="/logo.png"
+            alt={t('appName')}
+            className="w-11 h-11 rounded-xl object-cover flex-none"
+            style={{ background: '#121212' }}
+          />
           <span className="font-brand text-xl font-bold text-white">{t('appName')}</span>
         </Link>
 

@@ -123,12 +123,11 @@ export default function LoginPage() {
           style={{ width: 420, height: 420, transform: 'rotate(45deg)', borderRadius: 56, border: '2px solid #F26522', opacity: 0.45 }}
         />
         <div className="relative flex flex-col items-center gap-6">
-          <div
-            className="flex items-center justify-center font-brand font-extrabold"
-            style={{ width: 220, height: 220, borderRadius: 32, background: '#F26522', color: '#121212', fontSize: 64 }}
-          >
-            B
-          </div>
+          <img
+            src="/logo.png"
+            alt={t('appName')}
+            style={{ width: 220, height: 220, borderRadius: 32, objectFit: 'cover' }}
+          />
           <p className="m-0 font-brand font-bold text-2xl" style={{ color: '#FFE8DC' }}>
             {t('appTagline')}
           </p>
@@ -142,12 +141,12 @@ export default function LoginPage() {
       >
         <div className="flex flex-col gap-1">
           <div className="flex md:hidden items-center gap-2 mb-4">
-            <div
-              className="flex items-center justify-center font-brand font-extrabold rounded-xl"
-              style={{ width: 44, height: 44, background: '#F26522', color: '#121212' }}
-            >
-              B
-            </div>
+            <img
+              src="/logo.png"
+              alt={t('appName')}
+              className="rounded-xl"
+              style={{ width: 44, height: 44, objectFit: 'cover' }}
+            />
             <span className="font-brand text-xl font-bold">{t('appName')}</span>
           </div>
         </div>
