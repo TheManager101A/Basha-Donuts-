@@ -28,11 +28,20 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const items = NAV_ITEMS.filter((i) => canSee(whoami.permissions, i))
 
   return (
-    <div className="flex-1 flex flex-wrap min-h-screen">
+    <div className="flex flex-wrap" style={{ height: '100vh', overflow: 'hidden' }}>
       <nav
         aria-label="Main"
         className="basha-nav flex-1 flex flex-col gap-1 box-border"
-        style={{ flexBasis: 220, maxWidth: 248, background: '#121212', padding: '24px 16px' }}
+        style={{
+          flexBasis: 220,
+          maxWidth: 248,
+          background: '#121212',
+          padding: '24px 16px',
+          height: '100vh',
+          overflowY: 'auto',
+          position: 'sticky',
+          top: 0,
+        }}
       >
         <Link href={items[0]?.href ?? '/dashboard'} className="flex items-center gap-3 px-1 pb-4 no-underline">
           <img
@@ -112,7 +121,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {t('signOut')}
         </button>
       </nav>
-      <main className="box-border flex flex-col gap-5" style={{ flex: '999 1 560px', minWidth: 0, padding: '32px 40px' }}>
+      <main
+        className="box-border flex flex-col gap-5"
+        style={{ flex: '999 1 560px', minWidth: 0, padding: '32px 40px', height: '100vh', overflowY: 'auto' }}
+      >
         {children}
       </main>
     </div>
