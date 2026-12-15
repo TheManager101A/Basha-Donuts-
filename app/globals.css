@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --brand-orange: #f26522;
+  --brand-orange-dark: #c94a12;
+  --brand-dark: #121212;
+  --brand-ink: #2b1a12;
+  --brand-cream: #fff8f2;
+  --brand-border: #e6cfc0;
+  --brand-muted: #6e5446;
+}
+
+body {
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+html[lang='ar'] body {
+  font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+}
+
+.font-brand {
+  font-family: 'Baloo Bhaijaan 2', sans-serif;
+}
+
+.basha-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 12px rgba(201, 74, 18, 0.08);
+}
+
+.basha-input {
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--brand-border);
+  padding: 0 14px;
+  font-size: 15px;
+  background: #fff;
+  color: var(--brand-ink);
+  width: 100%;
+}
+
+.basha-input:focus {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 1px;
+}
+
+.basha-btn-primary {
+  height: 48px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--brand-orange-dark);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.basha-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.basha-btn-secondary {
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--brand-border);
+  background: #fff;
+  color: var(--brand-ink);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
