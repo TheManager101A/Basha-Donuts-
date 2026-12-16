@@ -331,6 +331,10 @@ export default function LoginPage() {
             </form>
           </>
         )}
+
+        <p dir="ltr" className="m-0 text-center text-xs" style={{ color: '#9C8676' }}>
+          Designed &amp; built by <b className="font-extrabold" style={{ color: '#C94A12' }}>The Manager</b>
+        </p>
       </div>
     </div>
   )
