@@ -333,7 +333,16 @@ export default function LoginPage() {
         )}
 
         <p dir="ltr" className="m-0 text-center text-xs" style={{ color: '#9C8676' }}>
-          Designed &amp; built by <b className="font-extrabold" style={{ color: '#C94A12' }}>The Manager</b>
+          Designed &amp; built by{' '}
+          <a
+            href="https://themanager101.com/ar#top"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-extrabold no-underline hover:underline"
+            style={{ color: '#C94A12' }}
+          >
+            The Manager
+          </a>
         </p>
       </div>
     </div>
